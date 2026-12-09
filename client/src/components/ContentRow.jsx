@@ -24,7 +24,6 @@ export default function ContentRow({ title, items = [], link = "/explore", subti
       <div className="section-heading">
         <div>
           <h2>{title}</h2>
-          {subtitle && <p className="section-subtitle">{subtitle}</p>}
         </div>
         {link && (
           <Link to={link} className="section-link">

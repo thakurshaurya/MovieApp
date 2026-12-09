@@ -105,16 +105,34 @@ export async function getHome(req, res) {
 
 export async function getBollywood(req, res) {
   try {
-    const [newHindi, trendingHindi, classicHindi, indianSeries] = await Promise.all([
+    const [
+      newHindi,
+      trendingHindi,
+      classicHindi,
+      hindiAction,
+      hindiComedy,
+      hindiRomance,
+      hindiDrama,
+      indianSeries
+    ] = await Promise.all([
       tmdb("/discover/movie?with_original_language=hi&sort_by=primary_release_date.desc&vote_count.gte=3"),
       tmdb("/discover/movie?with_original_language=hi&sort_by=popularity.desc"),
       tmdb("/discover/movie?with_original_language=hi&sort_by=vote_average.desc&vote_count.gte=80"),
+      tmdb("/discover/movie?with_original_language=hi&with_genres=28&sort_by=popularity.desc"),
+      tmdb("/discover/movie?with_original_language=hi&with_genres=35&sort_by=popularity.desc"),
+      tmdb("/discover/movie?with_original_language=hi&with_genres=10749&sort_by=popularity.desc"),
+      tmdb("/discover/movie?with_original_language=hi&with_genres=18&sort_by=popularity.desc"),
       tmdb("/discover/tv?with_original_language=hi&sort_by=vote_count.desc")
     ]);
+    const asMovie = (arr) => (arr || []).map((x) => ({ ...x, media_type: "movie" }));
     res.json({
-      newHindi: (newHindi.results || []).map((x) => ({ ...x, media_type: "movie" })),
-      trendingHindi: (trendingHindi.results || []).map((x) => ({ ...x, media_type: "movie" })),
-      classicHindi: (classicHindi.results || []).map((x) => ({ ...x, media_type: "movie" })),
+      newHindi: asMovie(newHindi.results),
+      trendingHindi: asMovie(trendingHindi.results),
+      classicHindi: asMovie(classicHindi.results),
+      hindiAction: asMovie(hindiAction.results),
+      hindiComedy: asMovie(hindiComedy.results),
+      hindiRomance: asMovie(hindiRomance.results),
+      hindiDrama: asMovie(hindiDrama.results),
       indianSeries: (indianSeries.results || []).map((x) => ({ ...x, media_type: "tv" }))
     });
   } catch (error) {

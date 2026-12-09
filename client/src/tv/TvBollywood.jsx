@@ -58,6 +58,10 @@ export default function TvBollywood() {
       <h1 className="tv-page-title" style={{ marginBottom: 24 }}>Bollywood & Hindi</h1>
       <TvBollywoodRail title="Trending Hindi Movies" items={data?.trendingHindi} />
       <TvBollywoodRail title="New Hindi Releases" items={data?.newHindi} />
+      <TvBollywoodRail title="Hindi Action & Thrillers" items={data?.hindiAction} />
+      <TvBollywoodRail title="Bollywood Comedy Hits" items={data?.hindiComedy} />
+      <TvBollywoodRail title="Romantic Hindi Cinema" items={data?.hindiRomance} />
+      <TvBollywoodRail title="Acclaimed Hindi Drama" items={data?.hindiDrama} />
       <TvBollywoodRail title="Indian Web Series" items={data?.indianSeries} />
       <TvBollywoodRail title="Classic Hindi Cinema" items={data?.classicHindi} />
     </div>

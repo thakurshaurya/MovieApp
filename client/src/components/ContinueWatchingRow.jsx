@@ -46,7 +46,6 @@ export default function ContinueWatchingRow({ items = [] }) {
       <div className="section-heading">
         <div>
           <h2>Continue Watching</h2>
-          <p className="section-subtitle">Pick up right where you left off</p>
         </div>
         <Link to="/profile" className="section-link">
           <span>Manage history</span>

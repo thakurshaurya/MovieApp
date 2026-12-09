@@ -55,6 +55,10 @@ export default function MobileBollywood() {
       <h1 className="m-page-title" style={{ padding: "0 16px" }}>Bollywood & Hindi</h1>
       <BollywoodRail title="Trending Hindi Movies" items={data?.trendingHindi} />
       <BollywoodRail title="New Hindi Releases" items={data?.newHindi} />
+      <BollywoodRail title="Hindi Action & Thrillers" items={data?.hindiAction} />
+      <BollywoodRail title="Bollywood Comedy Hits" items={data?.hindiComedy} />
+      <BollywoodRail title="Romantic Hindi Cinema" items={data?.hindiRomance} />
+      <BollywoodRail title="Acclaimed Hindi Drama" items={data?.hindiDrama} />
       <BollywoodRail title="Indian Web Series" items={data?.indianSeries} />
       <BollywoodRail title="Classic Hindi Cinema" items={data?.classicHindi} />
     </div>
