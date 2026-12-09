@@ -9,12 +9,19 @@ const BACKDROP = "https://image.tmdb.org/t/p/w780";
 const POSTER = "https://image.tmdb.org/t/p/w185";
 const WIDE_IMG = "https://image.tmdb.org/t/p/w300";
 
-const TvRail = memo(function TvRail({ title, items, onFocusItem, isWide = false }) {
+const TvRail = memo(function TvRail({ title, items, link, onFocusItem, isWide = false }) {
   if (!items || items.length === 0) return null;
 
   return (
     <section className="tv-rail">
-      <h2 className="tv-rail-title">{title}</h2>
+      <div className="tv-rail-header">
+        <h2 className="tv-rail-title">{title}</h2>
+        {link && (
+          <Link to={link} className="tv-rail-see-all tv-focusable">
+            See all &rsaquo;
+          </Link>
+        )}
+      </div>
       <div className="tv-rail-row">
         {items.slice(0, 14).map((item) => {
           const mediaType = item.media_type || item.mediaType || (item.first_air_date ? "tv" : "movie");
@@ -75,6 +82,7 @@ export default function TvHome() {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [history, setHistory] = useState([]);
+  const [userWatchlist, setUserWatchlist] = useState([]);
   const [aiRecs, setAiRecs] = useState([]);
   const [spotlight, setSpotlight] = useState(null);
   const [error, setError] = useState("");
@@ -100,24 +108,55 @@ export default function TvHome() {
         if (mounted) setError("Could not load Antarctic catalogue. Check your internet connection.");
       });
 
-    api.get("/movies/recommendations/ai")
-      .then((res) => {
-        if (mounted) setAiRecs(res.data?.recommendations || []);
-      })
-      .catch(() => {});
-
     if (user) {
       api.get("/history?limit=12")
         .then((res) => {
           if (mounted) setHistory(res.data || []);
         })
         .catch(() => {});
+
+      api.get("/watchlist")
+        .then((res) => {
+          if (mounted) setUserWatchlist(res.data || []);
+        })
+        .catch(() => {});
+    } else {
+      setHistory([]);
+      setUserWatchlist([]);
     }
 
     return () => {
       mounted = false;
     };
   }, [user]);
+
+  useEffect(() => {
+    let mounted = true;
+    let guestTitles = [];
+    if (!user) {
+      try {
+        const raw = localStorage.getItem("vidoraProgress");
+        if (raw) {
+          guestTitles = Object.values(JSON.parse(raw)).map((x) => x.title).filter(Boolean);
+        }
+      } catch {}
+    }
+
+    const req =
+      guestTitles.length > 0
+        ? api.post("/movies/recommendations/ai", { titles: guestTitles })
+        : api.get("/movies/recommendations/ai");
+
+    req
+      .then((res) => {
+        if (mounted) setAiRecs(res.data?.recommendations || []);
+      })
+      .catch(() => {});
+
+    return () => {
+      mounted = false;
+    };
+  }, [user, history]);
 
   const hero = useMemo(() => {
     if (spotlight) return spotlight;
@@ -184,12 +223,26 @@ export default function TvHome() {
           <TvRail title="Continue Watching" items={history} onFocusItem={handleFocusItem} isWide />
         )}
         {aiRecs.length > 0 && (
-          <TvRail title="Recommended For You" items={aiRecs} onFocusItem={handleFocusItem} />
+          <TvRail title="Recommended For You" items={aiRecs} link="/recommended" onFocusItem={handleFocusItem} />
         )}
-        <TvRail title="Trending Now" items={data.trending} onFocusItem={handleFocusItem} />
-        <TvRail title="Popular Movies" items={data.popularMovies} onFocusItem={handleFocusItem} />
-        <TvRail title="Binge-Worthy TV Series" items={data.popularTv} onFocusItem={handleFocusItem} />
-        <TvRail title="Trending Bollywood" items={data.trendingHindi} onFocusItem={handleFocusItem} />
+        {user && userWatchlist.length > 0 && (
+          <TvRail title="From Your Watchlist" items={userWatchlist} link="/watchlist" onFocusItem={handleFocusItem} />
+        )}
+        <TvRail title="Trending This Week" items={data.trending} link="/explore?sort=popularity.desc" onFocusItem={handleFocusItem} />
+        <TvRail title="Popular Feature Films" items={data.popularMovies} link="/movies?sort=popularity.desc" onFocusItem={handleFocusItem} />
+        <TvRail title="Critically Acclaimed TV Shows" items={data.popularTv} link="/tvshows?sort=popularity.desc" onFocusItem={handleFocusItem} />
+        <TvRail title="Action & Adventure" items={data.actionMovies} link="/movies?genre=28" onFocusItem={handleFocusItem} />
+        <TvRail title="Sci-Fi & Future Worlds" items={data.scifiMovies} link="/movies?genre=878" onFocusItem={handleFocusItem} />
+        <TvRail title="Comedy Hits" items={data.comedyMovies} link="/movies?genre=35" onFocusItem={handleFocusItem} />
+        <TvRail title="Edge-of-Your-Seat Thrillers" items={data.thrillerMovies} link="/movies?genre=53" onFocusItem={handleFocusItem} />
+        <TvRail title="Horror & Supernatural" items={data.horrorMovies} link="/movies?genre=27" onFocusItem={handleFocusItem} />
+        <TvRail title="Crime & Gritty Drama" items={data.crimeDrama} link="/movies?genre=80" onFocusItem={handleFocusItem} />
+        <TvRail title="Animation & Family" items={data.animationFamily} link="/movies?genre=16" onFocusItem={handleFocusItem} />
+        <TvRail title="New Hindi Releases" items={data.newHindi} link="/movies?lang=hi&sort=primary_release_date.desc" onFocusItem={handleFocusItem} />
+        <TvRail title="Trending Hindi This Week" items={data.trendingHindi} link="/movies?lang=hi&sort=popularity.desc" onFocusItem={handleFocusItem} />
+        <TvRail title="All-Time Bollywood Classics" items={data.classicHindi} link="/movies?lang=hi&sort=vote_average.desc" onFocusItem={handleFocusItem} />
+        <TvRail title="Indian TV & Web Series" items={data.indianSeries} link="/tvshows?lang=hi&sort=popularity.desc" onFocusItem={handleFocusItem} />
+        <TvRail title="All-Time Classics" items={data.topRated} link="/movies?sort=vote_average.desc" onFocusItem={handleFocusItem} />
       </div>
     </div>
   );

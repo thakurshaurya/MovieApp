@@ -4,11 +4,18 @@ import api from "../api";
 
 const POSTER = "https://image.tmdb.org/t/p/w342";
 
-function BollywoodRail({ title, items }) {
+function BollywoodRail({ title, items, link }) {
   if (!items || items.length === 0) return null;
   return (
     <section className="m-rail">
-      <h2 className="m-rail-title">{title}</h2>
+      <div className="m-rail-header">
+        <h2 className="m-rail-title">{title}</h2>
+        {link && (
+          <Link to={link} className="m-rail-see-all">
+            See all &rsaquo;
+          </Link>
+        )}
+      </div>
       <div className="m-rail-row">
         {items.slice(0, 18).map((item) => {
           const type = item.media_type || (item.first_air_date ? "tv" : "movie");
@@ -53,14 +60,14 @@ export default function MobileBollywood() {
   return (
     <div style={{ paddingTop: "calc(64px + env(safe-area-inset-top, 0px))", paddingBottom: 24 }}>
       <h1 className="m-page-title" style={{ padding: "0 16px" }}>Bollywood & Hindi</h1>
-      <BollywoodRail title="Trending Hindi Movies" items={data?.trendingHindi} />
-      <BollywoodRail title="New Hindi Releases" items={data?.newHindi} />
-      <BollywoodRail title="Hindi Action & Thrillers" items={data?.hindiAction} />
-      <BollywoodRail title="Bollywood Comedy Hits" items={data?.hindiComedy} />
-      <BollywoodRail title="Romantic Hindi Cinema" items={data?.hindiRomance} />
-      <BollywoodRail title="Acclaimed Hindi Drama" items={data?.hindiDrama} />
-      <BollywoodRail title="Indian Web Series" items={data?.indianSeries} />
-      <BollywoodRail title="Classic Hindi Cinema" items={data?.classicHindi} />
+      <BollywoodRail title="Trending Hindi Movies" items={data?.trendingHindi} link="/movies?lang=hi&sort=popularity.desc" />
+      <BollywoodRail title="New Hindi Releases" items={data?.newHindi} link="/movies?lang=hi&sort=primary_release_date.desc" />
+      <BollywoodRail title="Hindi Action & Thrillers" items={data?.hindiAction} link="/movies?lang=hi&genre=28" />
+      <BollywoodRail title="Bollywood Comedy Hits" items={data?.hindiComedy} link="/movies?lang=hi&genre=35" />
+      <BollywoodRail title="Romantic Hindi Cinema" items={data?.hindiRomance} link="/movies?lang=hi&genre=10749" />
+      <BollywoodRail title="Acclaimed Hindi Drama" items={data?.hindiDrama} link="/movies?lang=hi&genre=18" />
+      <BollywoodRail title="Indian Web Series" items={data?.indianSeries} link="/tvshows?lang=hi&sort=popularity.desc" />
+      <BollywoodRail title="Classic Hindi Cinema" items={data?.classicHindi} link="/movies?lang=hi&sort=vote_average.desc" />
     </div>
   );
 }

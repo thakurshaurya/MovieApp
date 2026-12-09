@@ -8,12 +8,19 @@ const POSTER = "https://image.tmdb.org/t/p/w500";
 const HERO_IMG = "https://image.tmdb.org/t/p/w1280";
 const WIDE_IMG = "https://image.tmdb.org/t/p/w500";
 
-function MobileRail({ title, items, isWide = false }) {
+function MobileRail({ title, items, link, isWide = false }) {
   if (!items || items.length === 0) return null;
 
   return (
     <section className="m-rail">
-      <h2 className="m-rail-title">{title}</h2>
+      <div className="m-rail-header">
+        <h2 className="m-rail-title">{title}</h2>
+        {link && (
+          <Link to={link} className="m-rail-see-all">
+            See all &rsaquo;
+          </Link>
+        )}
+      </div>
       <div className="m-rail-row">
         {items.slice(0, 18).map((item) => {
           const type = item.media_type || item.mediaType || (item.first_air_date ? "tv" : "movie");
@@ -53,6 +60,7 @@ export default function MobileHome() {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [history, setHistory] = useState([]);
+  const [userWatchlist, setUserWatchlist] = useState([]);
   const [aiRecs, setAiRecs] = useState([]);
   const [saved, setSaved] = useState(false);
 
@@ -64,23 +72,54 @@ export default function MobileHome() {
       })
       .catch(() => {});
 
-    api.get("/movies/recommendations/ai")
-      .then((res) => {
-        if (mounted) setAiRecs(res.data?.recommendations || []);
-      })
-      .catch(() => {});
-
     if (user) {
       api.get("/history?limit=10")
         .then((res) => {
           if (mounted) setHistory(res.data || []);
         })
         .catch(() => {});
+
+      api.get("/watchlist")
+        .then((res) => {
+          if (mounted) setUserWatchlist(res.data || []);
+        })
+        .catch(() => {});
+    } else {
+      setHistory([]);
+      setUserWatchlist([]);
     }
     return () => {
       mounted = false;
     };
   }, [user]);
+
+  useEffect(() => {
+    let mounted = true;
+    let guestTitles = [];
+    if (!user) {
+      try {
+        const raw = localStorage.getItem("vidoraProgress");
+        if (raw) {
+          guestTitles = Object.values(JSON.parse(raw)).map((x) => x.title).filter(Boolean);
+        }
+      } catch {}
+    }
+
+    const req =
+      guestTitles.length > 0
+        ? api.post("/movies/recommendations/ai", { titles: guestTitles })
+        : api.get("/movies/recommendations/ai");
+
+    req
+      .then((res) => {
+        if (mounted) setAiRecs(res.data?.recommendations || []);
+      })
+      .catch(() => {});
+
+    return () => {
+      mounted = false;
+    };
+  }, [user, history]);
 
   if (!data) {
     return <div className="m-loading">Loading Antarctic...</div>;
@@ -156,12 +195,25 @@ export default function MobileHome() {
       )}
 
       {history.length > 0 && <MobileRail title="Continue Watching" items={history} isWide />}
-      {aiRecs.length > 0 && <MobileRail title="Recommended For You" items={aiRecs} />}
-      <MobileRail title="Trending Now" items={data.trending} />
-      <MobileRail title="Popular Movies" items={data.popularMovies} />
-      <MobileRail title="Popular TV Series" items={data.popularTv} />
-      <MobileRail title="Trending Bollywood" items={data.trendingHindi} />
-      <MobileRail title="Indian Web Series" items={data.indianSeries} />
+      {aiRecs.length > 0 && <MobileRail title="Recommended For You" items={aiRecs} link="/recommended" />}
+      {user && userWatchlist.length > 0 && (
+        <MobileRail title="From Your Watchlist" items={userWatchlist} link="/watchlist" />
+      )}
+      <MobileRail title="Trending This Week" items={data.trending} link="/explore?sort=popularity.desc" />
+      <MobileRail title="Popular Feature Films" items={data.popularMovies} link="/movies?sort=popularity.desc" />
+      <MobileRail title="Critically Acclaimed TV Shows" items={data.popularTv} link="/tvshows?sort=popularity.desc" />
+      <MobileRail title="Action & Adventure" items={data.actionMovies} link="/movies?genre=28" />
+      <MobileRail title="Sci-Fi & Future Worlds" items={data.scifiMovies} link="/movies?genre=878" />
+      <MobileRail title="Comedy Hits" items={data.comedyMovies} link="/movies?genre=35" />
+      <MobileRail title="Edge-of-Your-Seat Thrillers" items={data.thrillerMovies} link="/movies?genre=53" />
+      <MobileRail title="Horror & Supernatural" items={data.horrorMovies} link="/movies?genre=27" />
+      <MobileRail title="Crime & Gritty Drama" items={data.crimeDrama} link="/movies?genre=80" />
+      <MobileRail title="Animation & Family" items={data.animationFamily} link="/movies?genre=16" />
+      <MobileRail title="New Hindi Releases" items={data.newHindi} link="/movies?lang=hi&sort=primary_release_date.desc" />
+      <MobileRail title="Trending Hindi This Week" items={data.trendingHindi} link="/movies?lang=hi&sort=popularity.desc" />
+      <MobileRail title="All-Time Bollywood Classics" items={data.classicHindi} link="/movies?lang=hi&sort=vote_average.desc" />
+      <MobileRail title="Indian TV & Web Series" items={data.indianSeries} link="/tvshows?lang=hi&sort=popularity.desc" />
+      <MobileRail title="All-Time Classics" items={data.topRated} link="/movies?sort=vote_average.desc" />
     </div>
   );
 }

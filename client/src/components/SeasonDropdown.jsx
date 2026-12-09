@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Check } from "lucide-react";
 
-export default function SeasonDropdown({ seasons = [], selectedSeason, onSelect }) {
+export default function SeasonDropdown({ seasons = [], selectedSeason, onSelect, focusableClass = "" }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
 
@@ -24,6 +24,7 @@ export default function SeasonDropdown({ seasons = [], selectedSeason, onSelect 
     <div ref={wrapRef} style={{ position: "relative", display: "inline-block" }}>
       <button
         type="button"
+        className={focusableClass}
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         style={{
@@ -76,6 +77,7 @@ export default function SeasonDropdown({ seasons = [], selectedSeason, onSelect 
               <button
                 key={s.id || s.season_number}
                 type="button"
+                className={focusableClass}
                 onClick={() => {
                   onSelect(s.season_number);
                   setOpen(false);

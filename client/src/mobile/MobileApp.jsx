@@ -13,6 +13,7 @@ import MobileWatchlist from "./MobileWatchlist";
 import MobileAuth from "./MobileAuth";
 import MobileProfile from "./MobileProfile";
 import MobileBollywood from "./MobileBollywood";
+import MobileRecommended from "./MobileRecommended";
 import WelcomeSplash from "../components/WelcomeSplash";
 import BrandLogo from "../components/BrandLogo";
 
@@ -60,6 +61,8 @@ export default function MobileApp() {
         <Route path="/" element={<MobileHome />} />
         <Route path="/movies" element={<MobileExplore mediaType="movie" />} />
         <Route path="/tvshows" element={<MobileExplore mediaType="tv" />} />
+        <Route path="/explore" element={<MobileExplore mediaType="movie" />} />
+        <Route path="/recommended" element={<MobileRecommended />} />
         <Route path="/bollywood" element={<MobileBollywood />} />
         <Route path="/search" element={<MobileSearch />} />
         <Route path="/watchlist" element={<MobileWatchlist />} />

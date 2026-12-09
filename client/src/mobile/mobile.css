@@ -209,11 +209,25 @@ button {
   margin-bottom: 22px;
 }
 
+.m-rail-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  margin: 0 0 10px;
+}
+
 .m-rail-title {
   font-size: 17px;
   font-weight: 800;
-  margin: 0 0 10px;
-  padding: 0 16px;
+  margin: 0;
+}
+
+.m-rail-see-all {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--m-accent);
+  flex-shrink: 0;
 }
 
 .m-rail-row {

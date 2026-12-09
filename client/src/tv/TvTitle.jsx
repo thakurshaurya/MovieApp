@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Play, BookmarkPlus, BookmarkCheck, ArrowLeft, Star } from "lucide-react";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
+import SeasonDropdown from "../components/SeasonDropdown";
 
 const BACKDROP = "https://image.tmdb.org/t/p/original";
 
@@ -168,18 +169,12 @@ export default function TvTitle() {
         <section className="tv-detail-section">
           <div className="tv-page-header" style={{ marginBottom: 16 }}>
             <h2 className="tv-rail-title" style={{ margin: 0 }}>Episodes</h2>
-            <div className="tv-filter-pills">
-              {validSeasons.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={`tv-pill tv-focusable ${selectedSeason === s.season_number ? "active" : ""}`}
-                  onClick={() => setSelectedSeason(s.season_number)}
-                >
-                  {s.name || `Season ${s.season_number}`}
-                </button>
-              ))}
-            </div>
+            <SeasonDropdown
+              seasons={validSeasons}
+              selectedSeason={selectedSeason}
+              onSelect={setSelectedSeason}
+              focusableClass="tv-focusable"
+            />
           </div>
 
           <div className="tv-episodes-row">
