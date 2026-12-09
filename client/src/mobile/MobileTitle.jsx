@@ -109,21 +109,23 @@ export default function MobileTitle() {
           {year} {item.vote_average > 0 ? `· ${Math.round(item.vote_average * 10)}% Match` : ""}
         </div>
 
-        <button
-          type="button"
-          className="m-btn-play"
-          style={{ width: "100%", marginBottom: 10 }}
-          onClick={() =>
-            navigate(type === "tv" ? `/watch/tv/${id}?season=${selectedSeason}&episode=1` : `/watch/movie/${id}`)
-          }
-        >
-          <Play size={18} fill="currentColor" /> {type === "tv" ? `Play S${selectedSeason} E1` : "Play"}
-        </button>
+        <div className="m-detail-actions">
+          <button
+            type="button"
+            className="m-btn-play"
+            style={{ width: "100%" }}
+            onClick={() =>
+              navigate(type === "tv" ? `/watch/tv/${id}?season=${selectedSeason}&episode=1` : `/watch/movie/${id}`)
+            }
+          >
+            <Play size={18} fill="currentColor" /> {type === "tv" ? `Play S${selectedSeason} E1` : "Play"}
+          </button>
 
-        <button type="button" className="m-btn-list" style={{ width: "100%" }} onClick={toggleWatchlist}>
-          {inWatchlist ? <Check size={18} /> : <Plus size={18} />}
-          {inWatchlist ? "In My List" : "My List"}
-        </button>
+          <button type="button" className="m-btn-list" style={{ width: "100%" }} onClick={toggleWatchlist}>
+            {inWatchlist ? <Check size={18} /> : <Plus size={18} />}
+            {inWatchlist ? "In My List" : "My List"}
+          </button>
+        </div>
 
         <p className="m-detail-overview">{item.overview}</p>
 
