@@ -30,6 +30,7 @@ export default function Explore({ defaultType }) {
   const [sortBy, setSortBy] = useState(searchParams.get("sort") || "popularity.desc");
   const [selectedYear, setSelectedYear] = useState(searchParams.get("year") || "");
   const [selectedGenre, setSelectedGenre] = useState(searchParams.get("genre") || "");
+  const [selectedLang, setSelectedLang] = useState(searchParams.get("lang") || "");
   const [availableGenres, setAvailableGenres] = useState([]);
 
   const [items, setItems] = useState([]);
@@ -41,6 +42,14 @@ export default function Explore({ defaultType }) {
   const [error, setError] = useState("");
 
   const observerRef = useRef(null);
+
+  // Sync state when URL search params change (e.g. clicking "See all" from Home)
+  useEffect(() => {
+    setSortBy(searchParams.get("sort") || "popularity.desc");
+    setSelectedYear(searchParams.get("year") || "");
+    setSelectedGenre(searchParams.get("genre") || "");
+    setSelectedLang(searchParams.get("lang") || "");
+  }, [searchParams]);
 
   // Fetch genres for current media type
   useEffect(() => {
@@ -80,7 +89,8 @@ export default function Explore({ defaultType }) {
             page: pageNum,
             sort_by: sortBy,
             year: selectedYear || undefined,
-            genre: selectedGenre || undefined
+            genre: selectedGenre || undefined,
+            lang: selectedLang || undefined
           }
         });
 
@@ -103,7 +113,7 @@ export default function Explore({ defaultType }) {
         setLoadingMore(false);
       }
     },
-    [sortBy, selectedYear, selectedGenre]
+    [sortBy, selectedYear, selectedGenre, selectedLang]
   );
 
   // Reset and load first page on filter or category change

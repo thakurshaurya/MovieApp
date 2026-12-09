@@ -28,7 +28,7 @@ export default function ContentRow({ title, items = [], link = "/explore", subti
         </div>
         {link && (
           <Link to={link} className="section-link">
-            <span>Explore all</span>
+            <span>See all</span>
             <ChevronRight size={14} />
           </Link>
         )}

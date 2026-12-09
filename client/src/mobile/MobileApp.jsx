@@ -14,6 +14,7 @@ import MobileAuth from "./MobileAuth";
 import MobileProfile from "./MobileProfile";
 import MobileBollywood from "./MobileBollywood";
 import WelcomeSplash from "../components/WelcomeSplash";
+import BrandLogo from "../components/BrandLogo";
 
 export default function MobileApp() {
   const { user } = useAuth();
@@ -42,8 +43,7 @@ export default function MobileApp() {
       {!isWatching && !isDetail && (
         <header className="m-topbar">
           <Link to="/" className="m-brand">
-            <span className="m-brand-mark">A</span>
-            <span>ANTARCTIC</span>
+            <BrandLogo size={28} />
           </Link>
           <div className="m-topbar-actions">
             <Link to="/search" className="m-icon-btn" aria-label="Search">

@@ -5,6 +5,7 @@ import api from "../api";
 import { useAuth } from "../context/AuthContext";
 import ContentRow from "../components/ContentRow";
 import CastModal from "../components/CastModal";
+import SeasonDropdown from "../components/SeasonDropdown";
 
 const BACKDROP = "https://image.tmdb.org/t/p/original";
 const POSTER = "https://image.tmdb.org/t/p/w500";
@@ -216,86 +217,91 @@ export default function Title() {
   const validSeasons = (item.seasons || []).filter((s) => s.season_number > 0);
 
   return (
-    <main
-      className="detail-page"
-      style={
-        item.backdrop_path
-          ? {
-              backgroundImage: `linear-gradient(90deg, #08090c 0%, rgba(8,9,12,0.92) 45%, rgba(8,9,12,0.4) 100%), linear-gradient(0deg, #08090c 0%, transparent 60%), url(${BACKDROP}${item.backdrop_path})`
-            }
-          : {}
-      }
-    >
-      <div className="detail-container">
-        <Link className="back-link" to="/">
-          <ArrowLeft size={16} /> Back to collection
-        </Link>
+    <main className="detail-page-cinematic">
+      {/* Full-bleed Cinematic Hero */}
+      <section
+        className="detail-hero-banner"
+        style={
+          item.backdrop_path
+            ? {
+                backgroundImage: `linear-gradient(90deg, rgba(3,6,12,0.94) 0%, rgba(3,6,12,0.72) 45%, rgba(3,6,12,0.2) 100%), linear-gradient(0deg, #03060c 0%, rgba(3,6,12,0.45) 35%, transparent 70%), url(${BACKDROP}${item.backdrop_path})`
+              }
+            : {}
+        }
+      >
+        <div className="detail-hero-inner">
+          <Link className="back-link" to="/" style={{ marginBottom: 20 }}>
+            <ArrowLeft size={16} /> Back to collection
+          </Link>
 
-        <div className="detail-layout">
-          {/* Main Info */}
+          {item.genres?.length > 0 && (
+            <div className="detail-hero-genres">
+              {item.genres.map((g) => g.name).slice(0, 3).join(" · ")}
+            </div>
+          )}
+
+          <h1 className="detail-hero-title">{title}</h1>
+
+          {/* Actions: Pill Play + Circular Watchlist */}
+          <div className="detail-hero-actions">
+            <Link
+              className="primary-button"
+              style={{ borderRadius: 999, padding: "0 28px" }}
+              to={
+                type === "tv"
+                  ? `/watch/tv/${id}?season=${selectedSeason}&episode=1`
+                  : `/watch/movie/${id}`
+              }
+            >
+              <Play size={16} fill="currentColor" /> Play
+            </Link>
+
+            <button
+              type="button"
+              className="detail-circle-btn"
+              disabled={actionLoading}
+              onClick={toggleWatchlist}
+              title={inWatchlist ? "In My Watchlist" : "Add to Watchlist"}
+              aria-label={inWatchlist ? "In My Watchlist" : "Add to Watchlist"}
+            >
+              {actionLoading ? (
+                "..."
+              ) : inWatchlist ? (
+                <BookmarkCheck size={18} className="text-gold" />
+              ) : (
+                <BookmarkPlus size={18} />
+              )}
+            </button>
+          </div>
+
+          <div className="detail-stats" style={{ marginTop: 18, marginBottom: 14 }}>
+            {releaseYear && (
+              <span className="stat-pill">
+                <Calendar size={13} /> {releaseYear}
+              </span>
+            )}
+            {item.vote_average > 0 && (
+              <span className="stat-pill rating-pill">
+                <Star size={13} fill="currentColor" /> TMDB {item.vote_average.toFixed(1)}
+              </span>
+            )}
+            {runtime && (
+              <span className="stat-pill">
+                <Clock size={13} /> {runtime}
+              </span>
+            )}
+            {seasonsCount && <span className="stat-pill">{seasonsCount}</span>}
+          </div>
+
+          <p className="detail-overview" style={{ marginBottom: 0 }}>
+            {item.overview || "No overview available."}
+          </p>
+        </div>
+      </section>
+
+      <div className="detail-container" style={{ padding: "0 4.5% 70px" }}>
+        <div className="detail-layout" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
           <div className="detail-content">
-            <div className="eyebrow">
-              {type === "tv" ? <Tv size={14} /> : <Film size={14} />}
-              <span>{type === "tv" ? "ANTARCTIC ORIGINAL SERIES" : "ANTARCTIC FEATURE PRESENTATION"}</span>
-            </div>
-
-            <h1>{title}</h1>
-
-            <div className="detail-stats">
-              {releaseYear && (
-                <span className="stat-pill">
-                  <Calendar size={13} /> {releaseYear}
-                </span>
-              )}
-              {item.vote_average > 0 && (
-                <span className="stat-pill rating-pill">
-                  <Star size={13} fill="currentColor" /> {item.vote_average.toFixed(1)} / 10
-                </span>
-              )}
-              {runtime && (
-                <span className="stat-pill">
-                  <Clock size={13} /> {runtime}
-                </span>
-              )}
-              {seasonsCount && <span className="stat-pill">{seasonsCount}</span>}
-              {item.genres?.length > 0 && (
-                <span className="genres-text">
-                  {item.genres.map((g) => g.name).slice(0, 3).join(" · ")}
-                </span>
-              )}
-            </div>
-
-            <p className="detail-overview">{item.overview || "No overview available."}</p>
-
-            {/* Actions */}
-            <div className="hero-actions">
-              <Link
-                className="primary-button"
-                to={
-                  type === "tv"
-                    ? `/watch/tv/${id}?season=${selectedSeason}&episode=1`
-                    : `/watch/movie/${id}`
-                }
-              >
-                <Play size={16} fill="currentColor" /> Watch Now
-              </Link>
-
-              <button
-                className={`secondary-button ${inWatchlist ? "active-watchlist" : ""}`}
-                onClick={toggleWatchlist}
-                disabled={actionLoading}
-              >
-                {inWatchlist ? (
-                  <>
-                    <BookmarkCheck size={16} className="text-gold" /> In My Watchlist
-                  </>
-                ) : (
-                  <>
-                    <BookmarkPlus size={16} /> Add to Watchlist
-                  </>
-                )}
-              </button>
-            </div>
 
             {/* Cast Members */}
             {castList.length > 0 && (
@@ -386,21 +392,6 @@ export default function Title() {
               </div>
             )}
           </div>
-
-          {/* Poster Showcase */}
-          <div className="detail-poster-col">
-            <div className="poster-frame">
-              {item.poster_path ? (
-                <img
-                  src={`${POSTER}${item.poster_path}`}
-                  alt={`${title} official poster`}
-                  className="poster-img"
-                />
-              ) : (
-                <div className="poster-placeholder">ANTARCTIC</div>
-              )}
-            </div>
-          </div>
         </div>
 
         {/* TV Series Seasons & Episodes Selector */}
@@ -409,38 +400,32 @@ export default function Title() {
             <div className="tv-episodes-header">
               <h2>Episodes & Seasons</h2>
               <div className="season-selector">
-                <label>Select Season:</label>
-                <select
-                  value={selectedSeason}
-                  onChange={(e) => setSelectedSeason(Number(e.target.value))}
-                >
-                  {validSeasons.map((s) => (
-                    <option key={s.id} value={s.season_number}>
-                      {s.name || `Season ${s.season_number}`} ({s.episode_count} Episodes)
-                    </option>
-                  ))}
-                </select>
+                <SeasonDropdown
+                  seasons={validSeasons}
+                  selectedSeason={selectedSeason}
+                  onSelect={setSelectedSeason}
+                />
               </div>
             </div>
 
             {loadingSeason ? (
               <div className="loading">Loading episodes...</div>
             ) : seasonData?.episodes?.length > 0 ? (
-              <div className="episodes-grid">
+              <div className="episodes-list-cinematic">
                 {seasonData.episodes.map((ep) => (
                   <div
                     key={ep.id}
-                    className="episode-card"
+                    className="episode-row-card"
                     onClick={() =>
                       navigate(
                         `/watch/tv/${id}?season=${selectedSeason}&episode=${ep.episode_number}`
                       )
                     }
                   >
-                    <div className="ep-thumb">
+                    <div className="ep-row-thumb">
                       {ep.still_path ? (
                         <img
-                          src={`https://image.tmdb.org/t/p/w300${ep.still_path}`}
+                          src={`https://image.tmdb.org/t/p/w780${ep.still_path}`}
                           alt={ep.name}
                           loading="lazy"
                         />
@@ -451,11 +436,12 @@ export default function Title() {
                         <Play size={16} fill="currentColor" />
                       </span>
                     </div>
-                    <div className="ep-info">
-                      <span className="ep-number">Episode {ep.episode_number}</span>
-                      <h4>{ep.name || `Episode ${ep.episode_number}`}</h4>
+                    <div className="ep-row-info">
+                      <h4>
+                        {ep.episode_number}. {ep.name || `Episode ${ep.episode_number}`}
+                      </h4>
                       <p className="ep-desc">
-                        {ep.overview ? ep.overview.slice(0, 110) + "..." : "No description available."}
+                        {ep.overview || "No description available."}
                       </p>
                     </div>
                   </div>

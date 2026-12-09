@@ -1,13 +1,13 @@
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
 
 :root {
-  --m-bg: #070b12;
-  --m-surface: #0f1522;
-  --m-card: #151c2c;
-  --m-accent: #00e5ff;
+  --m-bg: #03060c;
+  --m-surface: #0a1220;
+  --m-card: #0f192d;
+  --m-accent: #38bdf8;
   --m-text: #f8fafc;
   --m-muted: #94a3b8;
-  --m-border: rgba(255, 255, 255, 0.1);
+  --m-border: rgba(56, 189, 248, 0.16);
 }
 
 * {

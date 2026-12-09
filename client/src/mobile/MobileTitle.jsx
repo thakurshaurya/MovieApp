@@ -3,8 +3,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Play, Plus, Check } from "lucide-react";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
+import SeasonDropdown from "../components/SeasonDropdown";
 
-const BACKDROP = "https://image.tmdb.org/t/p/w780";
+const BACKDROP = "https://image.tmdb.org/t/p/original";
 
 export default function MobileTitle() {
   const { type, id } = useParams();
@@ -157,17 +158,11 @@ export default function MobileTitle() {
           <div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
               <h2 style={{ fontSize: 17, fontWeight: 800, margin: 0 }}>Episodes</h2>
-              <select
-                value={selectedSeason}
-                onChange={(e) => setSelectedSeason(Number(e.target.value))}
-                style={{ background: "#0f1522", color: "#fff", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 8, padding: "6px 10px" }}
-              >
-                {validSeasons.map((s) => (
-                  <option key={s.id} value={s.season_number}>
-                    {s.name || `Season ${s.season_number}`}
-                  </option>
-                ))}
-              </select>
+              <SeasonDropdown
+                seasons={validSeasons}
+                selectedSeason={selectedSeason}
+                onSelect={setSelectedSeason}
+              />
             </div>
 
             {(seasonData?.episodes || []).map((ep) => (
@@ -178,7 +173,7 @@ export default function MobileTitle() {
                 onClick={() => navigate(`/watch/tv/${id}?season=${selectedSeason}&episode=${ep.episode_number}`)}
               >
                 {ep.still_path ? (
-                  <img src={`https://image.tmdb.org/t/p/w300${ep.still_path}`} alt={ep.name} className="m-ep-thumb" />
+                  <img src={`https://image.tmdb.org/t/p/w780${ep.still_path}`} alt={ep.name} className="m-ep-thumb" />
                 ) : (
                   <div className="m-ep-thumb" />
                 )}
@@ -205,7 +200,7 @@ export default function MobileTitle() {
                 return (
                   <Link key={`${recType}-${rec.id}`} to={`/title/${recType}/${rec.id}`} className="m-card">
                     {rec.poster_path ? (
-                      <img src={`https://image.tmdb.org/t/p/w342${rec.poster_path}`} alt={recLabel} className="m-card-img" loading="lazy" />
+                      <img src={`https://image.tmdb.org/t/p/w500${rec.poster_path}`} alt={recLabel} className="m-card-img" loading="lazy" />
                     ) : (
                       <div className="m-card-img" style={{ display: "grid", placeItems: "center", fontSize: 10 }}>ANTARCTIC</div>
                     )}

@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { Home, Search, Film, Tv, Bookmark, UserRound, Sparkles } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import BrandLogo from "../components/BrandLogo";
 
 export default function TvSidebar() {
   const { user } = useAuth();
@@ -8,8 +9,8 @@ export default function TvSidebar() {
   return (
     <aside className="tv-sidebar" aria-label="TV Navigation">
       <div className="tv-brand">
-        <span className="tv-brand-mark">A</span>
-        <span className="tv-brand-text">ANTARCTIC</span>
+        <BrandLogo variant="mark" size={36} />
+        <span className="tv-brand-text">ANTARTIC</span>
       </div>
 
       <nav className="tv-nav-list">

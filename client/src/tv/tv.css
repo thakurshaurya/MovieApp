@@ -1,14 +1,14 @@
 @import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap");
 
 :root {
-  --tv-bg: #05070b;
-  --tv-surface: #0d111a;
-  --tv-card: #121723;
-  --tv-accent: #00e5ff;
-  --tv-accent-glow: rgba(0, 229, 255, 0.55);
+  --tv-bg: #03060c;
+  --tv-surface: #0a1220;
+  --tv-card: #0f192d;
+  --tv-accent: #38bdf8;
+  --tv-accent-glow: rgba(56, 189, 248, 0.55);
   --tv-text: #f8fafc;
   --tv-muted: #94a3b8;
-  --tv-border: rgba(255, 255, 255, 0.1);
+  --tv-border: rgba(56, 189, 248, 0.16);
 }
 
 * {

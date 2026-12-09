@@ -18,7 +18,11 @@ const CACHE_TTL_MS = 15 * 60 * 1000;
 
 export function invalidateAiCache(userId) {
   if (userId) {
-    aiCache.delete(`user_${userId}`);
+    for (const key of aiCache.keys()) {
+      if (key.startsWith(`user_${userId}`)) {
+        aiCache.delete(key);
+      }
+    }
   }
 }
 
@@ -34,7 +38,7 @@ async function tmdbFetch(path) {
 /**
  * Call Groq API with automatic model candidate fallback
  */
-async function callGroqChat({ messages }) {
+async function callGroqChat({ messages, maxTokens = 3500 }) {
   const apiKey = process.env.GROQ_API_KEY?.trim();
   if (!apiKey || apiKey === "your_groq_api_key_here") {
     return null;
@@ -49,7 +53,7 @@ async function callGroqChat({ messages }) {
         messages,
         response_format: { type: "json_object" },
         temperature: 0.6,
-        max_tokens: 3500
+        max_tokens: maxTokens
       };
 
       const response = await fetch(GROQ_API_URL, {
@@ -142,7 +146,9 @@ export async function getAiRecommendations(req, res) {
 
     const userId = req.user?.id;
     const forceRefresh = req.query.refresh === "true";
-    const cacheKey = userId ? `user_${userId}` : `guest_${JSON.stringify(req.body?.titles || [])}`;
+    const requestedCount = Math.min(100, Math.max(22, parseInt(req.query.count, 10) || 25));
+    const baseKey = userId ? `user_${userId}` : `guest_${JSON.stringify(req.body?.titles || [])}`;
+    const cacheKey = `${baseKey}_c${requestedCount}`;
 
     if (!forceRefresh && aiCache.has(cacheKey)) {
       const cached = aiCache.get(cacheKey);
@@ -187,12 +193,14 @@ export async function getAiRecommendations(req, res) {
           .join("\n")
       : "No watch history recorded yet. The user enjoys acclaimed, high-concept, narrative-driven cinema and prestige television.";
 
-    const systemPrompt = `You are Antarctic Cinema's lead AI curator.
-Your task is to analyze the user's viewing history and recommend 22 to 25 outstanding movies or TV series tailored specifically to their taste.
+    const batchSize = requestedCount > 45 ? Math.ceil(requestedCount / 2) : requestedCount;
+
+    const buildSystemPrompt = (count, angle) => `You are Antarctic Cinema's lead AI curator.
+Your task is to analyze the user's viewing history and recommend ${count} outstanding movies or TV series tailored specifically to their taste (${angle}).
 
 Strict rules:
-1. Provide at least 22 distinct, acclaimed titles that directly complement the genres, tone, psychological depth, or pacing of the titles in their watch history.
-2. Provide a 1-sentence personalized explanation ("reason") for each recommendation highlighting why it fits what they watched.
+1. Provide ${count} distinct, acclaimed titles that directly complement the genres, tone, psychological depth, or pacing of the titles in their watch history.
+2. Provide a concise 1-sentence personalized explanation ("reason") for each recommendation.
 3. Return ONLY valid JSON matching this exact structure:
 {
   "tasteAnalysis": "A 1-2 sentence compelling summary of their unique cinematic profile and preferences",
@@ -200,27 +208,54 @@ Strict rules:
     {
       "title": "Exact Title of Movie or Series",
       "mediaType": "movie" | "tv",
-      "reason": "1 sentence explaining why they will love it based on their history"
+      "reason": "1 sentence explaining why they will love it"
     }
   ]
 }`;
 
-    const userPrompt = `Here is my watch history:\n${historyContext}\n\nPlease generate my 22 to 25 personalized recommendations.`;
+    // 3. Call Groq (2 parallel batches when requesting 50-100 titles)
+    let groqResponse;
+    let combinedRecs = [];
 
-    // 3. Call Groq
-    const groqResponse = await callGroqChat({
-      messages: [
-        { role: "system", content: systemPrompt },
-        { role: "user", content: userPrompt }
-      ]
-    });
+    if (requestedCount > 45) {
+      const [batch1, batch2] = await Promise.all([
+        callGroqChat({
+          maxTokens: 7000,
+          messages: [
+            { role: "system", content: buildSystemPrompt(batchSize, "mainstream hits & acclaimed favorites") },
+            { role: "user", content: `Here is my watch history:\n${historyContext}\n\nGenerate ${batchSize} personalized recommendations.` }
+          ]
+        }),
+        callGroqChat({
+          maxTokens: 7000,
+          messages: [
+            { role: "system", content: buildSystemPrompt(batchSize, "cult classics, international cinema, & hidden gems") },
+            { role: "user", content: `Here is my watch history:\n${historyContext}\n\nGenerate ${batchSize} DIFFERENT personalized recommendations (hidden gems, thrillers, series, and classics).` }
+          ]
+        }).catch(() => null)
+      ]);
+      groqResponse = batch1 || batch2;
+      combinedRecs = [
+        ...(batch1?.recommendations || []),
+        ...(batch2?.recommendations || [])
+      ];
+    } else {
+      groqResponse = await callGroqChat({
+        maxTokens: 3500,
+        messages: [
+          { role: "system", content: buildSystemPrompt(requestedCount, "curated picks") },
+          { role: "user", content: `Here is my watch history:\n${historyContext}\n\nPlease generate my ${requestedCount} personalized recommendations.` }
+        ]
+      });
+      combinedRecs = groqResponse?.recommendations || [];
+    }
 
-    if (!groqResponse || !Array.isArray(groqResponse.recommendations)) {
+    if (!groqResponse || combinedRecs.length === 0) {
       throw new Error("Invalid response format received from Groq");
     }
 
     // 4. Enrich Groq titles with TMDB posters, backdrops, and ratings
-    const enrichedPromises = groqResponse.recommendations.map(async (rec) => {
+    const enrichedPromises = combinedRecs.map(async (rec) => {
       const tmdbData = await matchTitleWithTmdb(rec.title, rec.mediaType);
       if (!tmdbData) return null;
       return {
@@ -239,26 +274,31 @@ Strict rules:
       return true;
     });
 
-    // If fewer than 20 items resolved, supplement with popular titles so the user always has at least 20 items
-    if (enrichedResults.length < 20) {
+    // Ensure we always meet requestedCount (e.g. 25 on Home, 80-90 on Recommended page)
+    if (enrichedResults.length < requestedCount) {
       try {
-        const fallback = await tmdbFetch("/trending/all/week");
-        for (const item of (fallback.results || [])) {
-          if (enrichedResults.length >= 25) break;
-          if (item.poster_path && !seenIds.has(item.id)) {
-            seenIds.add(item.id);
-            enrichedResults.push({
-              id: item.id,
-              tmdbId: item.id,
-              media_type: item.media_type || "movie",
-              title: item.title || item.name,
-              poster_path: item.poster_path,
-              backdrop_path: item.backdrop_path,
-              vote_average: typeof item.vote_average === "number" ? Math.round(item.vote_average * 10) / 10 : 0,
-              overview: item.overview || "",
-              release_date: item.release_date || item.first_air_date || "",
-              aiReason: "Popular title matching your genre preferences."
-            });
+        const pages = requestedCount > 45
+          ? ["/trending/all/week?page=1", "/trending/all/week?page=2", "/movie/popular?page=1", "/movie/top_rated?page=1", "/tv/popular?page=1"]
+          : ["/trending/all/week?page=1"];
+        const fallbacks = await Promise.all(pages.map((p) => tmdbFetch(p).catch(() => ({ results: [] }))));
+        for (const fb of fallbacks) {
+          for (const item of (fb.results || [])) {
+            if (enrichedResults.length >= requestedCount) break;
+            if (item.poster_path && !seenIds.has(item.id)) {
+              seenIds.add(item.id);
+              enrichedResults.push({
+                id: item.id,
+                tmdbId: item.id,
+                media_type: item.media_type || (item.first_air_date ? "tv" : "movie"),
+                title: item.title || item.name,
+                poster_path: item.poster_path,
+                backdrop_path: item.backdrop_path,
+                vote_average: typeof item.vote_average === "number" ? Math.round(item.vote_average * 10) / 10 : 0,
+                overview: item.overview || "",
+                release_date: item.release_date || item.first_air_date || "",
+                aiReason: "Popular title matching your genre preferences."
+              });
+            }
           }
         }
       } catch {

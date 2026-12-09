@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { Search, Menu, X, UserRound, Bookmark, Film, Tv, Home as HomeIcon, Download } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import BrandLogo from "./BrandLogo";
 
 export default function Header() {
   const [open, setOpen] = useState(false);
@@ -41,7 +42,7 @@ export default function Header() {
     <>
       <div className="mobile-drawer-header">
         <Link to="/" className="brand" onClick={() => setOpen(false)}>
-          <span className="brand-mark">A</span> ANTARCTIC<span className="brand-dot">.</span>
+          <BrandLogo size={30} />
         </Link>
         <button
           className="mobile-drawer-close"
@@ -154,7 +155,7 @@ export default function Header() {
           </button>
 
           <Link to="/" className="brand" aria-label="Antarctic Home">
-            <span className="brand-mark">A</span> ANTARCTIC<span className="brand-dot">.</span>
+            <BrandLogo size={34} />
           </Link>
 
           {/* Desktop Navigation Links (hidden on mobile <=768px) */}

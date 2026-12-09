@@ -43,6 +43,13 @@ export async function fetchHomeData() {
     popularMovies,
     popularTv,
     topRated,
+    actionMovies,
+    scifiMovies,
+    comedyMovies,
+    thrillerMovies,
+    horrorMovies,
+    crimeDrama,
+    animationFamily,
     newHindi,
     trendingHindi,
     classicHindi,
@@ -52,20 +59,36 @@ export async function fetchHomeData() {
     tmdb("/movie/popular"),
     tmdb("/tv/popular"),
     tmdb("/movie/top_rated"),
+    tmdb("/discover/movie?with_genres=28&sort_by=popularity.desc"),
+    tmdb("/discover/movie?with_genres=878&sort_by=popularity.desc"),
+    tmdb("/discover/movie?with_genres=35&sort_by=popularity.desc"),
+    tmdb("/discover/movie?with_genres=53&sort_by=popularity.desc"),
+    tmdb("/discover/movie?with_genres=27&sort_by=popularity.desc"),
+    tmdb("/discover/movie?with_genres=80&sort_by=popularity.desc"),
+    tmdb("/discover/movie?with_genres=16&sort_by=popularity.desc"),
     tmdb("/discover/movie?with_original_language=hi&sort_by=primary_release_date.desc&vote_count.gte=3"),
     tmdb("/discover/movie?with_original_language=hi&sort_by=popularity.desc"),
     tmdb("/discover/movie?with_original_language=hi&sort_by=vote_average.desc&vote_count.gte=80"),
     tmdb("/discover/tv?with_original_language=hi&sort_by=vote_count.desc")
   ]);
 
+  const asMovie = (arr) => (arr || []).map((x) => ({ ...x, media_type: "movie" }));
+
   return {
     trending: trending.results || [],
-    popularMovies: popularMovies.results || [],
-    popularTv: popularTv.results || [],
-    topRated: topRated.results || [],
-    newHindi: (newHindi.results || []).map((x) => ({ ...x, media_type: "movie" })),
-    trendingHindi: (trendingHindi.results || []).map((x) => ({ ...x, media_type: "movie" })),
-    classicHindi: (classicHindi.results || []).map((x) => ({ ...x, media_type: "movie" })),
+    popularMovies: asMovie(popularMovies.results),
+    popularTv: (popularTv.results || []).map((x) => ({ ...x, media_type: "tv" })),
+    topRated: asMovie(topRated.results),
+    actionMovies: asMovie(actionMovies.results),
+    scifiMovies: asMovie(scifiMovies.results),
+    comedyMovies: asMovie(comedyMovies.results),
+    thrillerMovies: asMovie(thrillerMovies.results),
+    horrorMovies: asMovie(horrorMovies.results),
+    crimeDrama: asMovie(crimeDrama.results),
+    animationFamily: asMovie(animationFamily.results),
+    newHindi: asMovie(newHindi.results),
+    trendingHindi: asMovie(trendingHindi.results),
+    classicHindi: asMovie(classicHindi.results),
     indianSeries: (indianSeries.results || []).map((x) => ({ ...x, media_type: "tv" }))
   };
 }
@@ -107,12 +130,17 @@ export async function getDiscover(req, res) {
     const sortBy = req.query.sort_by || "popularity.desc";
     const year = req.query.year ? parseInt(req.query.year) : null;
     const genre = req.query.genre ? req.query.genre.trim() : null;
+    const lang = req.query.lang ? req.query.lang.trim() : null;
 
     let path = `/discover/${type}?page=${page}&sort_by=${encodeURIComponent(sortBy)}&include_adult=false`;
 
     // When sorting by vote_average, require a minimum threshold of votes to avoid obscure 10/10 single-vote entries
     if (sortBy === "vote_average.desc") {
-      path += "&vote_count.gte=200";
+      path += lang === "hi" ? "&vote_count.gte=80" : "&vote_count.gte=200";
+    }
+
+    if (lang) {
+      path += `&with_original_language=${encodeURIComponent(lang)}`;
     }
 
     if (year) {

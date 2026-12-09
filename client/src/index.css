@@ -5,21 +5,21 @@
 @tailwind utilities;
 
 :root {
-  --bg-main: #06090e;
-  --bg-surface: #0a1017;
-  --bg-card: #0e1722;
-  --border-subtle: rgba(0, 229, 255, 0.14);
-  --border-focus: #00e5ff;
-  --text-primary: #f0fdfa;
+  --bg-main: #03060c;
+  --bg-surface: #070d18;
+  --bg-card: #0c1424;
+  --border-subtle: rgba(56, 189, 248, 0.16);
+  --border-focus: #38bdf8;
+  --text-primary: #f8fafc;
   --text-secondary: #94a3b8;
   --text-muted: #64748b;
-  --cyan-primary: #00e5ff;
-  --cyan-hover: #38bdf8;
-  --cyan-dim: rgba(0, 229, 255, 0.15);
-  --cyan-glow: 0 0 16px rgba(0, 229, 255, 0.35);
-  --gold-primary: #00e5ff;
-  --gold-hover: #38bdf8;
-  --gold-dim: rgba(0, 229, 255, 0.15);
+  --cyan-primary: #38bdf8;
+  --cyan-hover: #7dd3fc;
+  --cyan-dim: rgba(56, 189, 248, 0.16);
+  --cyan-glow: 0 0 20px rgba(56, 189, 248, 0.35);
+  --gold-primary: #38bdf8;
+  --gold-hover: #7dd3fc;
+  --gold-dim: rgba(56, 189, 248, 0.16);
   font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   color: var(--text-primary);
   background-color: var(--bg-main);
@@ -58,24 +58,24 @@ button {
 
 /* ================= HEADER ================= */
 .site-header {
-  height: 72px;
+  height: 70px;
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(8, 9, 12, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border-subtle);
+  background: linear-gradient(180deg, rgba(3, 6, 12, 0.55) 0%, rgba(3, 6, 12, 0.16) 100%);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(56, 189, 248, 0.08);
 }
 
 .header-inner {
   height: 100%;
-  max-width: 1440px;
+  max-width: 1720px;
   margin: auto;
-  padding: 0 4.5%;
+  padding: 0 2.5%;
   display: flex;
   align-items: center;
-  gap: 40px;
+  gap: 32px;
 }
 
 .brand {
@@ -230,29 +230,32 @@ button {
 
 /* ================= BUTTONS ================= */
 .primary-button, .secondary-button {
-  min-height: 42px;
-  padding: 0 20px;
-  border-radius: 4px;
+  min-height: 44px;
+  padding: 0 24px;
+  border-radius: 8px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
-  transition: all 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
 .primary-button {
   border: 1px solid var(--gold-primary);
-  background: var(--gold-primary);
-  color: #0b0c10;
+  background: linear-gradient(135deg, #38bdf8 0%, #0ea5e9 100%);
+  color: #030712;
+  box-shadow: 0 4px 18px rgba(56, 189, 248, 0.28);
 }
 
 .primary-button:hover:not(:disabled) {
-  background: var(--gold-hover);
-  border-color: var(--gold-hover);
+  background: linear-gradient(135deg, #7dd3fc 0%, #38bdf8 100%);
+  border-color: #7dd3fc;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 26px rgba(56, 189, 248, 0.45);
 }
 
 .primary-button:disabled {
@@ -261,14 +264,16 @@ button {
 }
 
 .secondary-button {
-  background: rgba(255, 255, 255, 0.05);
-  color: #fff;
-  border: 1px solid var(--border-subtle);
+  background: rgba(15, 23, 42, 0.65);
+  color: #f8fafc;
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  backdrop-filter: blur(8px);
 }
 
 .secondary-button:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.5);
+  transform: translateY(-2px);
 }
 
 .small-btn {
@@ -287,7 +292,7 @@ button {
   background-position: center 25%;
   display: flex;
   align-items: center;
-  padding: 60px 7% 70px;
+  padding: 60px 2.5% 70px;
 }
 
 .hero-content {
@@ -470,9 +475,9 @@ button {
 
 /* ================= CATALOGUE ROWS ================= */
 .catalogue {
-  max-width: 1440px;
+  max-width: 1720px;
   margin: auto;
-  padding: 10px 4.5% 80px;
+  padding: 8px 2.5% 56px;
 }
 
 /* ================= BOLLYWOOD HUB BANNER ================= */
@@ -543,7 +548,7 @@ button {
 }
 
 .content-section {
-  margin: 40px 0 48px;
+  margin: 22px 0 28px;
   position: relative;
 }
 
@@ -637,6 +642,11 @@ button {
 .movie-card {
   display: block;
   min-width: 0;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.movie-card:hover {
+  transform: translateY(-4px);
 }
 
 .poster-wrap {
@@ -644,8 +654,10 @@ button {
   position: relative;
   overflow: hidden;
   background: var(--bg-card);
-  border-radius: 4px;
+  border-radius: 10px;
   border: 1px solid var(--border-subtle);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .poster-wrap img {
@@ -653,15 +665,16 @@ button {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.3s ease;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .movie-card:hover .poster-wrap img {
-  transform: scale(1.05);
+  transform: scale(1.06);
 }
 
 .movie-card:hover .poster-wrap {
-  border-color: rgba(0, 229, 255, 0.5);
+  border-color: rgba(56, 189, 248, 0.65);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 20px rgba(56, 189, 248, 0.22);
 }
 
 .rating {
@@ -1096,8 +1109,7 @@ button {
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
   cursor: grab;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.25) rgba(255, 255, 255, 0.02);
+  scrollbar-width: none;
 }
 
 .cast-scroll-row.is-dragging {
@@ -1107,21 +1119,7 @@ button {
 }
 
 .cast-scroll-row::-webkit-scrollbar {
-  height: 6px;
-}
-
-.cast-scroll-row::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.02);
-  border-radius: 4px;
-}
-
-.cast-scroll-row::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.2);
-  border-radius: 4px;
-}
-
-.cast-scroll-row::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 229, 255, 0.5);
+  display: none;
 }
 
 .cast-card {
@@ -3180,10 +3178,10 @@ button {
 
 /* ================= COMMON SHELL & STATES ================= */
 .page-shell {
-  max-width: 1440px;
+  max-width: 1720px;
   min-height: 72vh;
   margin: auto;
-  padding: 50px 4.5% 90px;
+  padding: 32px 2.5% 64px;
 }
 
 .page-heading {
@@ -4424,6 +4422,138 @@ button {
 
 .drawer-login-btn:hover {
   background: rgba(0, 229, 255, 0.25);
+}
+
+/* ================= CINEMATIC DETAIL PAGE ================= */
+.detail-page-cinematic {
+  min-height: 100vh;
+  background: var(--bg-main);
+}
+
+.detail-hero-banner {
+  min-height: 70vh;
+  background-size: cover;
+  background-position: center 22%;
+  display: flex;
+  align-items: flex-end;
+  padding: 96px 4.5% 48px;
+}
+
+.detail-hero-inner {
+  max-width: 720px;
+}
+
+.detail-hero-genres {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.detail-hero-title {
+  font: 800 clamp(34px, 5vw, 56px)/1.08 Manrope, sans-serif;
+  letter-spacing: -1.2px;
+  margin: 0 0 20px;
+}
+
+.detail-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.detail-circle-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: #f8fafc;
+  display: grid;
+  place-items: center;
+  backdrop-filter: blur(10px);
+  transition: all 0.2s ease;
+}
+
+.detail-circle-btn:hover {
+  background: rgba(56, 189, 248, 0.16);
+  border-color: var(--gold-primary);
+  transform: scale(1.06);
+}
+
+.episodes-list-cinematic {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.episode-row-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(12, 20, 36, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.12);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.episode-row-card:hover {
+  background: rgba(15, 27, 48, 0.9);
+  border-color: rgba(56, 189, 248, 0.45);
+  transform: translateX(4px);
+}
+
+.ep-row-thumb {
+  position: relative;
+  width: 210px;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--bg-card);
+}
+
+.ep-row-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ep-row-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.ep-row-info h4 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.ep-row-info .ep-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 640px) {
+  .episode-row-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .ep-row-thumb {
+    width: 100%;
+  }
 }
 
 /* ==============================================================

@@ -338,7 +338,7 @@ export default function Home() {
               title="Recommended For You"
               subtitle="Stories curated for your taste"
               items={aiRecommendations}
-              link="/explore"
+              link="/recommended"
             />
           )}
 
@@ -357,8 +357,94 @@ export default function Home() {
             title="Trending This Week"
             subtitle="The most-watched stories right now"
             items={data.trending}
-            link="/explore"
+            link="/explore?sort=popularity.desc"
           />
+
+          {/* Popular Movies */}
+          <ContentRow
+            title="Popular Feature Films"
+            subtitle="Blockbusters and acclaimed cinematic releases"
+            items={data.popularMovies}
+            link="/movies?sort=popularity.desc"
+          />
+
+          {/* Popular Series */}
+          <ContentRow
+            title="Critically Acclaimed TV Shows"
+            subtitle="Engaging serialized storytelling"
+            items={data.popularTv}
+            link="/tvshows?sort=popularity.desc"
+          />
+
+          {/* Action & Adventure */}
+          {data.actionMovies?.length > 0 && (
+            <ContentRow
+              title="Action & Adventure"
+              subtitle="High-octane blockbusters and adrenaline-fueled thrills"
+              items={data.actionMovies}
+              link="/movies?genre=28"
+            />
+          )}
+
+          {/* Sci-Fi & Fantasy */}
+          {data.scifiMovies?.length > 0 && (
+            <ContentRow
+              title="Sci-Fi & Future Worlds"
+              subtitle="Mind-bending science fiction and visionary epics"
+              items={data.scifiMovies}
+              link="/movies?genre=878"
+            />
+          )}
+
+          {/* Comedy Hits */}
+          {data.comedyMovies?.length > 0 && (
+            <ContentRow
+              title="Comedy Hits"
+              subtitle="Feel-good laughs and crowd-pleasing comedies"
+              items={data.comedyMovies}
+              link="/movies?genre=35"
+            />
+          )}
+
+          {/* Thrillers & Mystery */}
+          {data.thrillerMovies?.length > 0 && (
+            <ContentRow
+              title="Edge-of-Your-Seat Thrillers"
+              subtitle="Suspense, twists, and gripping mysteries"
+              items={data.thrillerMovies}
+              link="/movies?genre=53"
+            />
+          )}
+
+          {/* Horror & Supernatural */}
+          {data.horrorMovies?.length > 0 && (
+            <ContentRow
+              title="Horror & Supernatural"
+              subtitle="Chilling scares and dark mysteries"
+              items={data.horrorMovies}
+              link="/movies?genre=27"
+            />
+          )}
+
+          {/* Crime & Drama */}
+          {data.crimeDrama?.length > 0 && (
+            <ContentRow
+              title="Crime & Gritty Drama"
+              subtitle="Heists, investigations, and intense storytelling"
+              items={data.crimeDrama}
+              link="/movies?genre=80"
+            />
+          )}
+
+          {/* Animation & Family */}
+          {data.animationFamily?.length > 0 && (
+            <ContentRow
+              title="Animation & Family"
+              subtitle="Animated adventures for every age"
+              items={data.animationFamily}
+              link="/movies?genre=16"
+            />
+          )}
 
           {/* New Hindi Releases */}
           {data.newHindi && data.newHindi.length > 0 && (
@@ -366,7 +452,7 @@ export default function Home() {
               title="New Hindi Releases"
               subtitle="Latest theatrical and digital Hindi cinema"
               items={data.newHindi}
-              link="/explore"
+              link="/movies?lang=hi&sort=primary_release_date.desc"
             />
           )}
 
@@ -376,7 +462,7 @@ export default function Home() {
               title="Trending Hindi This Week"
               subtitle="The most popular Bollywood blockbusters right now"
               items={data.trendingHindi}
-              link="/explore"
+              link="/movies?lang=hi&sort=popularity.desc"
             />
           )}
 
@@ -386,7 +472,7 @@ export default function Home() {
               title="All-Time Bollywood Classics"
               subtitle="Timeless cinematic masterpieces and iconic performances"
               items={data.classicHindi}
-              link="/movies"
+              link="/movies?lang=hi&sort=vote_average.desc"
             />
           )}
 
@@ -396,32 +482,16 @@ export default function Home() {
               title="Indian TV & Web Series"
               subtitle="Sacred Games, Mirzapur, The Family Man, Panchayat, and top Indian originals"
               items={data.indianSeries}
-              link="/tvshows"
+              link="/tvshows?lang=hi&sort=popularity.desc"
             />
           )}
-
-          {/* Popular Movies */}
-          <ContentRow
-            title="Popular Feature Films"
-            subtitle="Blockbusters and acclaimed cinematic releases"
-            items={data.popularMovies}
-            link="/movies"
-          />
-
-          {/* Popular Series */}
-          <ContentRow
-            title="Critically Acclaimed TV Shows"
-            subtitle="Engaging serialized storytelling"
-            items={data.popularTv}
-            link="/tvshows"
-          />
 
           {/* Top Rated */}
           <ContentRow
             title="All-Time Classics"
             subtitle="Top-rated films with unforgettable performances"
             items={data.topRated}
-            link="/movies"
+            link="/movies?sort=vote_average.desc"
           />
         </div>
       )}

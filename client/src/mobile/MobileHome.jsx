@@ -4,8 +4,8 @@ import { Play, Plus, Check } from "lucide-react";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
 
-const POSTER = "https://image.tmdb.org/t/p/w342";
-const HERO_IMG = "https://image.tmdb.org/t/p/w780";
+const POSTER = "https://image.tmdb.org/t/p/w500";
+const HERO_IMG = "https://image.tmdb.org/t/p/w1280";
 const WIDE_IMG = "https://image.tmdb.org/t/p/w500";
 
 function MobileRail({ title, items, isWide = false }) {

@@ -194,7 +194,7 @@ export default function TvTitle() {
               >
                 {ep.still_path ? (
                   <img
-                    src={`https://image.tmdb.org/t/p/w300${ep.still_path}`}
+                    src={`https://image.tmdb.org/t/p/w780${ep.still_path}`}
                     alt={ep.name}
                     className="tv-episode-thumb"
                     loading="lazy"
@@ -251,7 +251,7 @@ export default function TvTitle() {
               return (
                 <Link key={`${recType}-${rec.id}`} to={`/title/${recType}/${rec.id}`} className="tv-card tv-focusable">
                   {rec.poster_path ? (
-                    <img src={`https://image.tmdb.org/t/p/w185${rec.poster_path}`} alt={recLabel} className="tv-card-poster" loading="lazy" />
+                    <img src={`https://image.tmdb.org/t/p/w500${rec.poster_path}`} alt={recLabel} className="tv-card-poster" loading="lazy" />
                   ) : (
                     <div className="tv-card-poster" style={{ display: "grid", placeItems: "center", fontSize: 12 }}>ANTARCTIC</div>
                   )}

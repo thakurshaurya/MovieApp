@@ -6,6 +6,7 @@ import { StatusBar, Style } from "@capacitor/status-bar";
 import Header from "./components/Header";
 import MobileBottomNav from "./components/MobileBottomNav";
 import WelcomeSplash from "./components/WelcomeSplash";
+import BrandLogo from "./components/BrandLogo";
 import { useAuth } from "./context/AuthContext";
 import { initTvNavigation } from "./utils/tvNav";
 
@@ -20,6 +21,7 @@ const Profile = lazy(() => import("./pages/Profile"));
 const Player = lazy(() => import("./pages/Player"));
 const Download = lazy(() => import("./pages/Download"));
 const Bollywood = lazy(() => import("./pages/Bollywood"));
+const Recommended = lazy(() => import("./pages/Recommended"));
 
 function Protected({ children }) {
   const { user, loading } = useAuth();
@@ -45,7 +47,7 @@ function Footer() {
     <footer className="footer">
       <div className="footer-brand">
         <span className="brand">
-          <span className="brand-mark">A</span> ANTARCTIC<span className="brand-dot">.</span>
+          <BrandLogo size={32} showSubtitle />
         </span>
         <p className="footer-tagline">Cinematic storytelling and seamless streaming anywhere.</p>
       </div>
@@ -106,6 +108,7 @@ export default function App() {
           <Route path="/register" element={<Auth mode="register" />} />
           <Route path="/download" element={<Download />} />
           <Route path="/bollywood" element={<Bollywood />} />
+          <Route path="/recommended" element={<Recommended />} />
           <Route
             path="/watchlist"
             element={

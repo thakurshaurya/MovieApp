@@ -370,7 +370,7 @@ export default function Player() {
                     <div className="player-ep-thumb">
                       {ep.still_path ? (
                         <img
-                          src={`https://image.tmdb.org/t/p/w300${ep.still_path}`}
+                          src={`https://image.tmdb.org/t/p/w780${ep.still_path}`}
                           alt={ep.name}
                           loading="lazy"
                         />
