@@ -3288,60 +3288,43 @@ button {
 
 /* ================= EXPLORE FILTER BAR ================= */
 .explore-filter-bar {
+  position: relative;
+  z-index: 40;
   display: flex;
   align-items: flex-end;
-  gap: 16px;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: 6px;
-  padding: 16px 20px;
-  margin: 28px 0 32px;
+  gap: 14px;
+  background: linear-gradient(135deg, rgba(11, 18, 32, 0.84) 0%, rgba(7, 12, 22, 0.92) 100%);
+  border: 1px solid rgba(56, 189, 248, 0.14);
+  border-radius: 16px;
+  padding: 14px 18px;
+  margin: 20px 0 26px;
   flex-wrap: wrap;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
 }
 
 .filter-group {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  min-width: 170px;
+  gap: 7px;
+  min-width: 175px;
   flex: 1;
 }
 
 .filter-group label {
   font-size: 11px;
   font-weight: 700;
-  color: var(--text-secondary);
+  color: #94a3b8;
   text-transform: uppercase;
-  letter-spacing: 0.8px;
+  letter-spacing: 0.9px;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
+  padding-left: 2px;
 }
 
 .filter-icon {
-  color: var(--gold-primary);
-}
-
-.filter-select {
-  background: var(--bg-main);
-  border: 1px solid var(--border-subtle);
-  color: #fff;
-  padding: 10px 14px;
-  border-radius: 4px;
-  font-size: 13px;
-  outline: none;
-  cursor: pointer;
-  transition: border-color 0.2s;
-  width: 100%;
-}
-
-.filter-select:focus {
-  border-color: var(--gold-primary);
-}
-
-.filter-select option {
-  background: var(--bg-surface);
-  color: #fff;
+  color: #38bdf8;
 }
 
 .reset-filter-btn {
@@ -3349,32 +3332,32 @@ button {
   align-items: center;
   gap: 6px;
   background: rgba(255, 255, 255, 0.05);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  padding: 10px 16px;
-  border-radius: 4px;
-  font-size: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  color: #cbd5e1;
+  padding: 10px 15px;
+  border-radius: 12px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.2s ease;
   align-self: flex-end;
 }
 
 .reset-filter-btn:hover {
-  background: rgba(239, 68, 68, 0.12);
+  background: rgba(239, 68, 68, 0.14);
   color: #f87171;
-  border-color: rgba(239, 68, 68, 0.3);
+  border-color: rgba(239, 68, 68, 0.35);
 }
 
 .filter-results-badge {
   align-self: flex-end;
-  font-size: 12px;
-  color: var(--gold-primary);
-  background: var(--gold-dim);
-  border: 1px solid rgba(0, 229, 255, 0.3);
-  padding: 8px 14px;
-  border-radius: 4px;
-  font-weight: 600;
+  font-size: 12.5px;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-weight: 700;
   white-space: nowrap;
 }
 

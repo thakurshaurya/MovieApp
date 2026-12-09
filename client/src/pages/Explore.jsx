@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Film, Tv, Sparkles, Filter, RotateCcw, Flame, Star, Calendar, Tag } from "lucide-react";
 import api from "../api";
 import MovieCard from "../components/MovieCard";
+import FilterDropdown from "../components/FilterDropdown";
 
 const SORT_OPTIONS = [
   { value: "popularity.desc", label: "Most Popular / Watched", icon: Flame },
@@ -185,65 +186,53 @@ export default function Explore({ defaultType }) {
         </div>
       </div>
 
-      {/* Filter Toolbar Dropbox Section */}
+      {/* Filter Toolbar */}
       <section className="explore-filter-bar">
         <div className="filter-group">
           <label>
-            <Flame size={14} className="filter-icon" /> Sort & Rank
+            <Flame size={13} className="filter-icon" /> Sort & Rank
           </label>
-          <select
+          <FilterDropdown
             value={sortBy}
-            onChange={(e) => updateFilter("sort", e.target.value)}
-            className="filter-select"
-          >
-            {SORT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+            options={SORT_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label }))}
+            onChange={(val) => updateFilter("sort", val)}
+          />
         </div>
 
         <div className="filter-group">
           <label>
-            <Calendar size={14} className="filter-icon" /> Release Year
+            <Calendar size={13} className="filter-icon" /> Release Year
           </label>
-          <select
+          <FilterDropdown
             value={selectedYear}
-            onChange={(e) => updateFilter("year", e.target.value)}
-            className="filter-select"
-          >
-            <option value="">All Release Years</option>
-            {YEARS.map((yr) => (
-              <option key={yr} value={yr}>
-                {yr}
-              </option>
-            ))}
-          </select>
+            placeholder="All Release Years"
+            options={[
+              { value: "", label: "All Release Years" },
+              ...YEARS.map((yr) => ({ value: String(yr), label: String(yr) }))
+            ]}
+            onChange={(val) => updateFilter("year", val)}
+          />
         </div>
 
         <div className="filter-group">
           <label>
-            <Tag size={14} className="filter-icon" /> Genre
+            <Tag size={13} className="filter-icon" /> Genre
           </label>
-          <select
+          <FilterDropdown
             value={selectedGenre}
-            onChange={(e) => updateFilter("genre", e.target.value)}
-            className="filter-select"
-          >
-            <option value="">All Genres</option>
-            {availableGenres.map((g) => (
-              <option key={g.id} value={g.id}>
-                {g.name}
-              </option>
-            ))}
-          </select>
+            placeholder="All Genres"
+            options={[
+              { value: "", label: "All Genres" },
+              ...availableGenres.map((g) => ({ value: String(g.id), label: g.name }))
+            ]}
+            onChange={(val) => updateFilter("genre", val)}
+          />
         </div>
 
         {hasActiveFilters && (
           <button onClick={resetFilters} className="reset-filter-btn" title="Reset all filters">
             <RotateCcw size={14} />
-            <span>Reset Filters</span>
+            <span>Reset</span>
           </button>
         )}
 
