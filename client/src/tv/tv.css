@@ -496,6 +496,13 @@ select:focus-visible {
   font-size: 14px;
   font-weight: 600;
   margin-bottom: 12px;
+  outline: none;
+}
+
+.tv-search-input:focus,
+.tv-search-input:focus-visible {
+  outline: none !important;
+  border-color: var(--tv-accent);
 }
 
 .tv-kbd-grid {

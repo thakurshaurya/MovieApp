@@ -321,6 +321,13 @@ button {
   color: #ffffff;
   font-size: 15px;
   margin-bottom: 16px;
+  outline: none;
+}
+
+.m-search-box:focus,
+.m-search-box:focus-visible {
+  outline: none;
+  border-color: var(--m-accent);
 }
 
 /* Detail Page */

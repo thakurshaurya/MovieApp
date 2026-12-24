@@ -2927,9 +2927,10 @@ button {
   align-items: center;
   background: var(--bg-surface);
   border: 1.5px solid var(--border-subtle);
-  border-radius: 8px;
+  border-radius: 10px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
   transition: all 0.25s ease;
+  overflow: hidden;
 }
 
 .live-input-container:focus-within {
@@ -2944,13 +2945,22 @@ button {
 
 .live-search-input {
   width: 100%;
+  min-width: 0;
   background: none;
   border: none;
   outline: none;
+  box-shadow: none;
   color: #fff;
   font-size: 18px;
   font-weight: 500;
-  padding: 18px 20px;
+  padding: 18px 20px 18px 14px;
+}
+
+.live-search-input:focus,
+.live-search-input:focus-visible {
+  outline: none !important;
+  box-shadow: none !important;
+  border: none !important;
 }
 
 .live-search-input::placeholder {
