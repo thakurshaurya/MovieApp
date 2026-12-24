@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Play, Plus, Check } from "lucide-react";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
+import { getLocalHistoryList } from "../utils/vidora";
 
 const POSTER = "https://image.tmdb.org/t/p/w500";
 const HERO_IMG = "https://image.tmdb.org/t/p/w1280";
@@ -85,7 +86,7 @@ export default function MobileHome() {
         })
         .catch(() => {});
     } else {
-      setHistory([]);
+      setHistory(getLocalHistoryList(10));
       setUserWatchlist([]);
     }
     return () => {

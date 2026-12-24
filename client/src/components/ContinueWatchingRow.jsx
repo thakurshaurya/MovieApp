@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Play, Clock } from "lucide-react";
+import { getLocalHistoryList } from "../utils/vidora";
 
 export default function ContinueWatchingRow({ items = [] }) {
   const navigate = useNavigate();
@@ -8,35 +9,7 @@ export default function ContinueWatchingRow({ items = [] }) {
   // Merge server history with local Vidora progress if available
   const displayItems = useMemo(() => {
     if (items && items.length > 0) return items;
-
-    // Fallback to local vidoraProgress if user is guest or history empty
-    try {
-      const raw = localStorage.getItem("vidoraProgress");
-      if (!raw) return [];
-      const data = JSON.parse(raw);
-      return Object.values(data).map((entry) => {
-        const curWatched = entry.progress?.watched || 0;
-        const totalDur = entry.progress?.duration || 0;
-        const pct = totalDur > 0 ? Math.round((curWatched / totalDur) * 100) : 0;
-
-        return {
-          _id: String(entry.id),
-          tmdbId: entry.id,
-          mediaType: entry.type || "movie",
-          title: entry.title || "Untitled",
-          posterPath: entry.poster_path,
-          backdropPath: entry.backdrop_path,
-          season: Number(entry.last_season_watched || 1),
-          episode: Number(entry.last_episode_watched || 1),
-          currentTime: curWatched,
-          duration: totalDur,
-          progress: pct,
-          lastWatchedAt: entry.last_updated || Date.now()
-        };
-      });
-    } catch {
-      return [];
-    }
+    return getLocalHistoryList(12);
   }, [items]);
 
   if (!displayItems || displayItems.length === 0) return null;

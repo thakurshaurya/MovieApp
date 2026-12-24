@@ -163,3 +163,85 @@ export function getStoredVidoraProgress(tmdbId, mediaType, season = 1, episode =
     return null;
   }
 }
+
+/**
+ * Save or update watch progress in localStorage for guest Continue Watching
+ */
+export function saveLocalProgress({
+  id,
+  mediaType = "movie",
+  title,
+  posterPath,
+  backdropPath,
+  season = 1,
+  episode = 1,
+  currentTime = 1,
+  duration = 0
+}) {
+  if (!id) return;
+  try {
+    const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+    const data = raw ? JSON.parse(raw) : {};
+    const key = String(id);
+    const existing = data[key] || {};
+    const watched = Math.max(1, Math.floor(currentTime || 1));
+    const totalDur = Math.floor(duration || existing.progress?.duration || 0);
+
+    const updated = {
+      ...existing,
+      id: Number(id),
+      type: mediaType,
+      title: title || existing.title || "Untitled",
+      poster_path: posterPath || existing.poster_path || "",
+      backdrop_path: backdropPath || existing.backdrop_path || "",
+      progress: { watched, duration: totalDur },
+      last_updated: Date.now()
+    };
+
+    if (mediaType === "tv") {
+      updated.last_season_watched = Number(season || 1);
+      updated.last_episode_watched = Number(episode || 1);
+    }
+
+    data[key] = updated;
+    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+/**
+ * Read localStorage watch progress as a sorted Continue Watching list
+ */
+export function getLocalHistoryList(limit = 12) {
+  try {
+    const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+    if (!raw) return [];
+    const data = JSON.parse(raw);
+    return Object.values(data)
+      .map((entry) => {
+        const curWatched = entry.progress?.watched || 0;
+        const totalDur = entry.progress?.duration || 0;
+        const pct = totalDur > 0 ? Math.round((curWatched / totalDur) * 100) : 0;
+
+        return {
+          _id: String(entry.id),
+          tmdbId: entry.id,
+          mediaType: entry.type || "movie",
+          title: entry.title || "Untitled",
+          posterPath: entry.poster_path,
+          backdropPath: entry.backdrop_path,
+          season: Number(entry.last_season_watched || 1),
+          episode: Number(entry.last_episode_watched || 1),
+          currentTime: curWatched,
+          duration: totalDur,
+          progress: pct,
+          lastWatchedAt: entry.last_updated || 0
+        };
+      })
+      .sort((a, b) => (b.lastWatchedAt || 0) - (a.lastWatchedAt || 0))
+      .slice(0, limit);
+  } catch {
+    return [];
+  }
+}

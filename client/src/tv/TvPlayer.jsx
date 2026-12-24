@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import {
   buildVidoraUrl,
   getSavedVidoraSettings,
+  saveLocalProgress,
   saveVidoraSettings,
   getStoredVidoraProgress,
   VIDORA_ORIGIN
@@ -179,7 +180,19 @@ export default function TvPlayer() {
 
   const syncProgress = useCallback(
     (currentTime, duration) => {
-      if (!user || !titleDetails || currentTime <= 0) return;
+      if (!titleDetails || currentTime <= 0) return;
+      saveLocalProgress({
+        id: Number(id),
+        mediaType: type,
+        title: titleDetails.title || titleDetails.name,
+        posterPath: titleDetails.poster_path,
+        backdropPath: titleDetails.backdrop_path,
+        season: isTv ? season : 1,
+        episode: isTv ? episode : 1,
+        currentTime: Math.floor(currentTime),
+        duration: Math.floor(duration || 0)
+      });
+      if (!user) return;
       api.post("/history", {
         tmdbId: Number(id),
         mediaType: type,
@@ -194,6 +207,13 @@ export default function TvPlayer() {
     },
     [user, titleDetails, id, type, isTv, season, episode]
   );
+
+  // Immediately record to Continue Watching when playback starts
+  useEffect(() => {
+    if (titleDetails) {
+      syncProgress(resumeSeconds > 0 ? resumeSeconds : 1, 0);
+    }
+  }, [titleDetails, resumeSeconds, syncProgress]);
 
   useEffect(() => {
     function handleMessage(event) {

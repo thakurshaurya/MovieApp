@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Play, Info, Sparkles } from "lucide-react";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
+import { getLocalHistoryList } from "../utils/vidora";
 
 // Lightweight TMDB sizes tuned for 1GB RAM Android TVs (e.g. Mi TV 4A)
 const BACKDROP = "https://image.tmdb.org/t/p/w780";
@@ -121,7 +122,7 @@ export default function TvHome() {
         })
         .catch(() => {});
     } else {
-      setHistory([]);
+      setHistory(getLocalHistoryList(12));
       setUserWatchlist([]);
     }
 

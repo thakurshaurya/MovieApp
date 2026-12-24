@@ -5,7 +5,7 @@ import { StatusBar } from "@capacitor/status-bar";
 import { ArrowLeft, Server, Sliders } from "lucide-react";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
-import { buildVidoraUrl, getSavedVidoraSettings, saveVidoraSettings, VIDORA_ORIGIN } from "../utils/vidora";
+import { buildVidoraUrl, getSavedVidoraSettings, saveLocalProgress, saveVidoraSettings, VIDORA_ORIGIN } from "../utils/vidora";
 import PlayerCustomizerModal from "../components/PlayerCustomizerModal";
 
 const SERVERS = [
@@ -56,7 +56,19 @@ export default function MobilePlayer() {
 
   const syncProgress = useCallback(
     (currentTime, duration) => {
-      if (!user || !titleDetails) return;
+      if (!titleDetails) return;
+      saveLocalProgress({
+        id: Number(id),
+        mediaType: type,
+        title: titleDetails.title || titleDetails.name,
+        posterPath: titleDetails.poster_path,
+        backdropPath: titleDetails.backdrop_path,
+        season: isTv ? season : 1,
+        episode: isTv ? episode : 1,
+        currentTime: Math.max(1, Math.floor(currentTime || 1)),
+        duration: Math.floor(duration || 0)
+      });
+      if (!user) return;
       api.post("/history", {
         tmdbId: Number(id),
         mediaType: type,
@@ -74,10 +86,10 @@ export default function MobilePlayer() {
 
   // Immediately record to Continue Watching when playback starts
   useEffect(() => {
-    if (user && titleDetails) {
+    if (titleDetails) {
       syncProgress(startAt > 0 ? startAt : 1, 0);
     }
-  }, [user, titleDetails, startAt, syncProgress]);
+  }, [titleDetails, startAt, syncProgress]);
 
   useEffect(() => {
     function handleMessage(event) {

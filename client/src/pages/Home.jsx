@@ -327,10 +327,8 @@ export default function Home() {
 
       {data && (
         <div className="catalogue">
-          {/* Continue Watching (Logged in users with history) */}
-          {user && recentHistory.length > 0 && (
-            <ContinueWatchingRow items={recentHistory} />
-          )}
+          {/* Continue Watching (Logged in or guest local history) */}
+          <ContinueWatchingRow items={recentHistory} />
 
           {/* Recommended For You Section */}
           {aiRecommendations.length > 0 && (
