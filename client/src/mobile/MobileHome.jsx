@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Play, Plus, Check } from "lucide-react";
+import { Play, Plus, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import api from "../api";
 import { useAuth } from "../context/AuthContext";
 import { getLocalHistoryList } from "../utils/vidora";
@@ -8,6 +8,8 @@ import { getLocalHistoryList } from "../utils/vidora";
 const POSTER = "https://image.tmdb.org/t/p/w500";
 const HERO_IMG = "https://image.tmdb.org/t/p/w1280";
 const WIDE_IMG = "https://image.tmdb.org/t/p/w500";
+const TOTAL_HERO_SLIDES = 7;
+const ROTATION_INTERVAL_MS = 6000;
 
 function MobileRail({ title, items, link, isWide = false }) {
   if (!items || items.length === 0) return null;
@@ -64,6 +66,10 @@ export default function MobileHome() {
   const [userWatchlist, setUserWatchlist] = useState([]);
   const [aiRecs, setAiRecs] = useState([]);
   const [saved, setSaved] = useState(false);
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  const isPausedRef = useRef(isPaused);
+  isPausedRef.current = isPaused;
 
   useEffect(() => {
     let mounted = true;
@@ -122,14 +128,46 @@ export default function MobileHome() {
     };
   }, [user, history]);
 
+  const spotlightItems = useMemo(() => {
+    if (!data) return [];
+    const pool = [
+      ...(data.trending || []),
+      ...(data.popularMovies || []),
+      ...(data.popularTv || [])
+    ];
+    const valid = pool.filter((item) => (item.backdrop_path || item.poster_path) && item.overview && item.overview.length > 20);
+    const unique = Array.from(new Map(valid.map((item) => [item.id, item])).values());
+    return unique.slice(0, TOTAL_HERO_SLIDES);
+  }, [data]);
+
+  const totalSlides = spotlightItems.length;
+
+  useEffect(() => {
+    if (totalSlides <= 1) return;
+    const timer = setInterval(() => {
+      if (!isPausedRef.current) {
+        setCurrentIndex((prev) => (prev + 1) % totalSlides);
+      }
+    }, ROTATION_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [totalSlides]);
+
+  const hero = spotlightItems[currentIndex] || (data?.trending || []).find((x) => x.poster_path || x.backdrop_path) || data?.trending?.[0];
+  const heroType = hero?.media_type || (hero?.first_air_date ? "tv" : "movie");
+  const heroTitle = hero?.title || hero?.name || "Antarctic";
+  const heroImg = hero?.backdrop_path || hero?.poster_path;
+
+  useEffect(() => {
+    if (hero && userWatchlist.length > 0) {
+      setSaved(userWatchlist.some((item) => item.tmdbId === hero.id));
+    } else {
+      setSaved(false);
+    }
+  }, [hero, userWatchlist]);
+
   if (!data) {
     return <div className="m-loading">Loading Antarctic...</div>;
   }
-
-  const hero = (data.trending || []).find((x) => x.poster_path || x.backdrop_path) || data.trending?.[0];
-  const heroType = hero?.media_type || (hero?.first_air_date ? "tv" : "movie");
-  const heroTitle = hero?.title || hero?.name || "Antarctic";
-  const heroImg = hero?.poster_path || hero?.backdrop_path;
 
   async function toggleHeroList() {
     if (!user) {
@@ -166,7 +204,13 @@ export default function MobileHome() {
       </div>
 
       {hero && (
-        <div className="m-hero-wrap">
+        <div
+          className="m-hero-wrap"
+          onTouchStart={() => setIsPaused(true)}
+          onTouchEnd={() => setIsPaused(false)}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+        >
           <div
             className="m-hero-card"
             style={heroImg ? { backgroundImage: `url(${HERO_IMG}${heroImg})` } : {}}
@@ -190,6 +234,35 @@ export default function MobileHome() {
                   {saved ? <Check size={18} /> : <Plus size={18} />} My List
                 </button>
               </div>
+              {totalSlides > 1 && (
+                <div className="m-hero-dots">
+                  <button
+                    type="button"
+                    className="m-hero-arrow"
+                    aria-label="Previous slide"
+                    onClick={() => setCurrentIndex((prev) => (prev - 1 + totalSlides) % totalSlides)}
+                  >
+                    <ChevronLeft size={14} />
+                  </button>
+                  {spotlightItems.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      className={`m-hero-dot ${idx === currentIndex ? "active" : ""}`}
+                      aria-label={`Slide ${idx + 1}`}
+                      onClick={() => setCurrentIndex(idx)}
+                    />
+                  ))}
+                  <button
+                    type="button"
+                    className="m-hero-arrow"
+                    aria-label="Next slide"
+                    onClick={() => setCurrentIndex((prev) => (prev + 1) % totalSlides)}
+                  >
+                    <ChevronRight size={14} />
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>

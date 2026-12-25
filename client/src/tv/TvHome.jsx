@@ -9,6 +9,8 @@ import { getLocalHistoryList } from "../utils/vidora";
 const BACKDROP = "https://image.tmdb.org/t/p/w780";
 const POSTER = "https://image.tmdb.org/t/p/w185";
 const WIDE_IMG = "https://image.tmdb.org/t/p/w300";
+const TOTAL_HERO_SLIDES = 7;
+const ROTATION_INTERVAL_MS = 6000;
 
 const TvRail = memo(function TvRail({ title, items, link, onFocusItem, isWide = false }) {
   if (!items || items.length === 0) return null;
@@ -86,6 +88,7 @@ export default function TvHome() {
   const [userWatchlist, setUserWatchlist] = useState([]);
   const [aiRecs, setAiRecs] = useState([]);
   const [spotlight, setSpotlight] = useState(null);
+  const [currentIndex, setCurrentIndex] = useState(0);
   const [error, setError] = useState("");
   const spotlightTimerRef = useRef(null);
 
@@ -102,8 +105,6 @@ export default function TvHome() {
       .then((res) => {
         if (!mounted) return;
         setData(res.data);
-        const first = (res.data.trending || []).find((x) => x.backdrop_path) || res.data.trending?.[0];
-        setSpotlight(first || null);
       })
       .catch(() => {
         if (mounted) setError("Could not load Antarctic catalogue. Check your internet connection.");
@@ -159,10 +160,32 @@ export default function TvHome() {
     };
   }, [user, history]);
 
+  const spotlightItems = useMemo(() => {
+    if (!data) return [];
+    const pool = [
+      ...(data.trending || []),
+      ...(data.popularMovies || []),
+      ...(data.popularTv || [])
+    ];
+    const valid = pool.filter((item) => item.backdrop_path && item.overview && item.overview.length > 20);
+    const unique = Array.from(new Map(valid.map((item) => [item.id, item])).values());
+    return unique.slice(0, TOTAL_HERO_SLIDES);
+  }, [data]);
+
+  const totalSlides = spotlightItems.length;
+
+  useEffect(() => {
+    if (totalSlides <= 1 || spotlight) return;
+    const timer = setInterval(() => {
+      setCurrentIndex((prev) => (prev + 1) % totalSlides);
+    }, ROTATION_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [totalSlides, spotlight]);
+
   const hero = useMemo(() => {
     if (spotlight) return spotlight;
-    return (data?.trending || [])[0] || null;
-  }, [spotlight, data]);
+    return spotlightItems[currentIndex] || (data?.trending || [])[0] || null;
+  }, [spotlight, spotlightItems, currentIndex, data]);
 
   if (error) {
     return <div className="tv-notice">{error}</div>;
@@ -189,6 +212,11 @@ export default function TvHome() {
             <div className="tv-hero-badge">
               <Sparkles size={14} />
               <span>ANTARCTIC TV SPOTLIGHT</span>
+              {!spotlight && totalSlides > 1 && (
+                <span style={{ marginLeft: 8, opacity: 0.85 }}>
+                  {String(currentIndex + 1).padStart(2, "0")} / {String(totalSlides).padStart(2, "0")}
+                </span>
+              )}
             </div>
             <h1 className="tv-hero-title">{heroTitle}</h1>
             <div className="tv-hero-meta">
