@@ -19,6 +19,13 @@
       }
     },
     {
+      "source": "/(watch|title|movies|tvshows|explore|search|watchlist|profile|login|register|download|bollywood|recommended)(.*)",
+      "destination": {
+        "service": "client",
+        "path": "/index.html"
+      }
+    },
+    {
       "source": "/(.*)",
       "destination": {
         "service": "client"
