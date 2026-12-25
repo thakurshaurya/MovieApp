@@ -14,9 +14,7 @@ import {
 import PlayerCustomizerModal from "../components/PlayerCustomizerModal";
 
 const SERVERS = [
-  { id: "vidora", label: "Server 1 (Vidora)" },
-  { id: "vidsrc_cc", label: "Server 2 (VidSrc.cc)" },
-  { id: "vidsrc_to", label: "Server 3 (VidSrc.to)" }
+  { id: "vidora", label: "Server 1 (Vidora)" }
 ];
 
 export default function TvPlayer() {
