@@ -2925,6 +2925,7 @@ button {
   position: relative;
   display: flex;
   align-items: center;
+  gap: 12px;
   background: var(--bg-surface);
   border: 1.5px solid var(--border-subtle);
   border-radius: 10px;
@@ -2953,7 +2954,7 @@ button {
   color: #fff;
   font-size: 18px;
   font-weight: 500;
-  padding: 18px 20px 18px 14px;
+  padding: 18px 20px 18px 18px;
 }
 
 .live-search-input:focus,

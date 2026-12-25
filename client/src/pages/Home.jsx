@@ -196,7 +196,7 @@ export default function Home() {
         style={
           currentItem?.backdrop_path
             ? {
-              backgroundImage: `linear-gradient(90deg, #06090e 0%, rgba(6,9,14,0.92) 36%, rgba(6,9,14,0.3) 100%), linear-gradient(0deg, #06090e 0%, transparent 60%), url(${BACKDROP}${currentItem.backdrop_path})`
+              backgroundImage: `linear-gradient(90deg, rgba(6,9,14,0.88) 0%, rgba(6,9,14,0.58) 38%, rgba(6,9,14,0.06) 72%, transparent 100%), linear-gradient(0deg, #06090e 0%, rgba(6,9,14,0.35) 28%, transparent 58%), url(${BACKDROP}${currentItem.backdrop_path})`
             }
             : {}
         }
